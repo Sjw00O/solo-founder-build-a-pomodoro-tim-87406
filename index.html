@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>专注农场 · 番茄钟</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      padding: 1rem;
+    }
+    .card {
+      max-width: 520px;
+      width: 100%;
+      background: #16213e;
+      backdrop-filter: blur(12px);
+      border-radius: 3.5rem;
+      padding: 2rem 1.8rem 2.5rem;
+      box-shadow: 0 25px 40px -12px rgba(0, 0, 0, 0.5),
+                  inset 0 2px 4px rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: box-shadow 0.2s;
+    }
+    h1 {
+      text-align: center;
+      font-weight: 500;
+      font-size: 1.9rem;
+      letter-spacing: 2px;
+      color: #e0e0e0;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    h1 span {
+      background: #0f3460;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      color: #a8d8ea;
+    }
+    .timer-circle {
+      background: #0f3460;
+      border-radius: 50%;
+      width: 220px;
+      height: 220px;
+      margin: 0.5rem auto 1.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: inset 0 8px 12px rgba(0, 0, 0, 0.3),
+                  0 12px 20px -6px rgba(0, 0, 0, 0.4);
+      border: 2px solid rgba(168, 216, 234, 0.2);
+    }
+    #timerDisplay {
+      font-size: 4.2rem;
+      font-weight: 600;
+      letter-spacing: 4px;
+      color: #e0e0e0;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .phase-label {
+      font-size: 1rem;
+      background: #1a1a2e;
+      color: #a8d8ea;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      margin-top: 8px;
+      font-weight: 400;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      margin: 1.8rem 0 2.2rem;
+    }
+    .btn {
+      background: #0f3460;
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 60px;
+      font-weight: 500;
+      font-size: 1.1rem;
+      color: #e0e0e0;
+      box-shadow: 0 6px 0 #1a1a2e, 0 8px 16px rgba(0, 0, 0, 0.3);
+      transition: all 0.05s linear;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 100px;
+      justify-content: center;
+      border: 1px solid rgba(168, 216, 234, 0.2);
+    }
+    .btn:active {
+      transform: translateY(5px);
+      box-shadow: 0 2px 0 #1a1a2e;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      transform: translateY(2px);
+      box-shadow: 0 4px 0 #1a1a2e;
+      pointer-events: none;
+    }
+    .btn-primary {
+      background: #533483;
+      color: #e0e0e0;
+      box-shadow: 0 6px 0 #3a235a;
+      border-color: rgba(168, 216, 234, 0.3);
+    }
+    .sound-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 1.2rem 0 0.2rem;
+    }
+    .sound-chip {
+      background: #0f3460;
+      padding: 0.4rem 1.1rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      color: #e0e0e0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: 0.1s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      font-weight: 450;
+    }
+    .sound-chip.active {
+      background: #533483;
+      color: #e0e0e0;
+      border-color: rgba(168, 216, 234, 0.4);
+      box-shadow: 0 2px 8px rgba(83, 52, 131, 0.4);
+    }
+    .sound-chip[data-sound="none"] {
+      background: #1a1a2e;
+    }
+    .status-tip {
+      text-align: center;
+      font-size: 0.85rem;
+      color: #a8d8ea;
+      margin-top: 1.2rem;
+      opacity: 0.8;
+    }
+    .footer-icon {
+      display: inline-block;
+      margin-right: 4px;
+    }
+    @media (max-width: 400px) {
+      .card { padding: 1.5rem 1rem; }
+      .timer-circle { width: 180px; height: 180px; }
+      #timerDisplay { font-size: 3.2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="card" role="main" aria-label="番茄钟专注农场">
+  <h1>
+    🍅 专注农场
+    <span>v1</span>
+  </h1>
+
+  <!-- 番茄钟核心显示 -->
+  <div class="timer-circle">
+    <div id="timerDisplay">25:00</div>
+    <div class="phase-label" id="phaseLabel">🍅 专注</div>
+  </div>
+
+  <!-- 控制按钮 -->
+  <div class="controls">
+    <button class="btn btn-primary" id="startBtn">▶ 开始</button>
+    <button class="btn" id="resetBtn">⟲ 重置</button>
+  </div>
+
+  <!-- 音效选择 -->
+  <div class="sound-selector" role="radiogroup" aria-label="音效选择">
+    <div class="sound-chip active" data-sound="none" role="radio" aria-checked="true" tabindex="0">🔇 无</div>
+    <div class="sound-chip" data-sound="bell" role="radio" aria-checked="false" tabindex="0">🔔 铃铛</div>
+    <div class="sound-chip" data-sound="digital" role="radio" aria-checked="false" tabindex="0">📟 数码</div>
+    <div class="sound-chip" data-sound="nature" role="radio" aria-checked="false" tabindex="0">🌿 自然</div>
+  </div>
+  <div class="status-tip" id="statusTip">🌱 点击开始，进入专注状态</div>
+</div>
+
+<script>
+  (function() {
+    // ---------- 状态 ----------
+    const TIMER_DURATION = 25 * 60;      // 25分钟专注
+    const SHORT_BREAK = 5 * 60;          // 5分钟休息
+
+    let timeLeft = TIMER_DURATION;        // 当前剩余秒数
+    let isRunning = false;
+    let timerInterval = null;
+    let isFocusPhase = true;              // true=专注, false=短休息
+    let activeSound = 'none';            // 音效标识
+
+    // DOM 元素
+    const timerDisplay = document.getElementById('timerDisplay');
+    const phaseLabel = document.getElementById('phaseLabel');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const soundChips = document.querySelectorAll('.sound-chip');
+    const statusTip = document.getElementById('statusTip');
+
+    // ---------- 辅助函数 ----------
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function updateDisplay() {
+      timerDisplay.textContent = formatTime(timeLeft);
+      if (isFocusPhase) {
+        phaseLabel.textContent = '🍅 专注';
+        phaseLabel.style.background = '#1a1a2e';
+      } else {
+        phaseLabel.textContent = '☕ 休息';
+        phaseLabel.style.background = '#1a1a2e';
+      }
+    }
+
+    // 切换阶段
+    function switchPhase() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      isRunning = false;
+      startBtn.textContent = '▶ 开始';
+      startBtn.disabled = false;
+
+      isFocusPhase = !isFocusPhase;
+      timeLeft = isFocusPhase ? TIMER_DURATION : SHORT_BREAK;
+      updateDisplay();
+
+      if (activeSound !== 'none') {
+        const phaseName = isFocusPhase ? '专注' : '休息';
+        console.log(`🔊 [${activeSound}] 进入${phaseName}阶段`);
+        statusTip.textContent = `🔊 音效 [${activeSound}] · ${phaseName}开始`;
+      } else {
+        statusTip.textContent = isFocusPhase ? '🍅 专注时间，保持节奏' : '☕ 休息片刻，放松一下';
+      }
+    }
+
+    // ---------- 核心计时 ----------
+    function startTimer() {
+      if (isRunning) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isRunning = false;
+        startBtn.textContent = '▶ 继续';
+        startBtn.disabled = false;
+        statusTip.textContent = '⏸️ 已暂停';
+        return;
+      }
+
+      if (timeLeft <= 0) {
+        timeLeft = isFocusPhase ? TIMER_DURATION : SHORT_BREAK;
+        updateDisplay();
+      }
+
+      isRunning = true;
+      startBtn.textContent = '⏸ 暂停';
+      startBtn.disabled = false;
+      statusTip.textContent = isFocusPhase ? '🍅 专注中……' : '☕ 休息中……';
+
+      timerInterval = setInterval(() => {
+        timeLeft -= 1;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+          if (activeSound !== 'none') {
+            console.log(`🔔 叮！音效 [${activeSound}] 触发`);
+            statusTip.textContent = `⏰ 阶段结束 · 音效 ${activeSound}`;
+          } else {
+            statusTip.textContent = '⏰ 时间到！';
+          }
+
+          switchPhase();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      isRunning = false;
+      startBtn.textContent = '▶ 开始';
+      startBtn.disabled = false;
+
+      isFocusPhase = true;
+      timeLeft = TIMER_DURATION;
+      updateDisplay();
+      statusTip.textContent = '🔄 已重置，准备专注';
+
+      soundChips.forEach(chip => chip.classList.remove('active'));
+      const noneChip = document.querySelector('.sound-chip[data-sound="none"]');
+      if (noneChip) {
+        noneChip.classList.add('active');
+        noneChip.setAttribute('aria-checked', 'true');
+      }
+      activeSound = 'none';
+
+      soundChips.forEach(chip => {
+        if (chip.dataset.sound !== 'none') {
+          chip.setAttribute('aria-checked', 'false');
+        }
+      });
+    }
+
+    // ---------- 事件绑定 ----------
+    startBtn.addEventListener('click', startTimer);
+    resetBtn.addEventListener('click', resetTimer);
+
+    soundChips.forEach(chip => {
+      chip.addEventListener('click', function() {
+        if (isRunning) return; // 运行时不允许切换音效
+
+        soundChips.forEach(c => {
+          c.classList.remove('active');
+          c.setAttribute('aria-checked', 'false');
+        });
+        this.classList.add('active');
+        this.setAttribute('aria-checked', 'true');
+        activeSound = this.dataset.sound;
+
+        const tipMsg = activeSound === 'none' ? '🔇 音效关闭' : `🎵 音效: ${this.textContent.trim()}`;
+        statusTip.textContent = tipMsg;
+      });
+
+      chip.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.click();
+        }
+      });
+    });
+
+    // 初始状态
+    updateDisplay();
+  })();
+</script>
+</body>
+</html>
